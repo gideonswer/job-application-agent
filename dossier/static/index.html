@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dossier | Research a job before you apply</title>
+  <meta name="description" content="Paste a job post. Dossier researches the company, checks it against your CV, lists your gaps and drafts a cover letter.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M10 8h7a8 8 0 010 16h-7z' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preload" href="/static/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Dossier home">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="currentColor"/><path d="M10 8h7a8 8 0 010 16h-7z" fill="none" stroke="#fff" stroke-width="3"/></svg>
+      <span>Dossier</span>
+    </a>
+    <nav class="topnav">
+      <a href="https://github.com/gideonswer/job-application-agent" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- Inputs -->
+    <section class="panel inputs" aria-labelledby="inputs-title">
+      <h1 id="inputs-title" class="intro">Know where you stand before you apply.</h1>
+      <p class="lede">Paste a job post. Dossier researches the company, checks the role against your CV, shows what you're missing and drafts a cover letter.</p>
+
+      <form id="run-form" novalidate>
+        <div class="field">
+          <div class="field-head">
+            <label for="job-post">Job post</label>
+            <span class="count" id="job-count">0 words</span>
+          </div>
+          <textarea id="job-post" rows="11" placeholder="Paste the full post, including the company name, responsibilities and requirements." required></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="label" id="cv-label">Your CV</span>
+            <div class="seg" role="tablist" aria-labelledby="cv-label">
+              <button type="button" role="tab" class="seg-btn" id="cv-tab-upload" aria-selected="true" aria-controls="cv-upload">Upload</button>
+              <button type="button" role="tab" class="seg-btn" id="cv-tab-paste" aria-selected="false" aria-controls="cv-paste">Paste</button>
+            </div>
+          </div>
+
+          <div id="cv-upload" role="tabpanel" aria-labelledby="cv-tab-upload">
+            <label class="drop" id="drop">
+              <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md">
+              <span class="drop-main" id="drop-main">Choose a file or drop it here</span>
+              <span class="drop-sub" id="drop-sub">PDF, DOCX or TXT, up to 5 MB</span>
+            </label>
+          </div>
+          <div id="cv-paste" role="tabpanel" aria-labelledby="cv-tab-paste" hidden>
+            <textarea id="cv-text" rows="8" placeholder="Paste your CV as plain text."></textarea>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="remember" checked>
+            <span>Keep my CV in this browser for next time</span>
+          </label>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn-primary" id="run-btn">Analyze this job</button>
+      </form>
+
+      <div class="log" id="log" hidden>
+        <div class="log-head">
+          <h2>Run</h2>
+          <span class="log-meta" id="log-meta"></span>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="panel results" id="results" aria-live="polite">
+      <div class="empty" id="empty">
+        <h2>What you'll get</h2>
+        <dl class="explain">
+          <div><dt>A read on the company</dt><dd>What it builds, recent news and facts worth mentioning, with sources.</dd></div>
+          <div><dt>An honest fit check</dt><dd>Each requirement in the post, matched to evidence in your CV or marked as a gap.</dd></div>
+          <div><dt>A plan for the gaps</dt><dd>One practical step for each missing skill, required ones first.</dd></div>
+          <div><dt>A cover letter</dt><dd>Written from your real experience. Edit it here, then copy or download.</dd></div>
+        </dl>
+        <p class="empty-note">A run takes about a minute. Nothing you paste is stored on the server.</p>
+      </div>
+
+      <div class="working" id="working" hidden>
+        <div class="bar"><span></span></div>
+        <p id="working-text">Starting the agent</p>
+      </div>
+
+      <article class="report" id="report" hidden>
+        <header class="report-head">
+          <p class="report-company" id="r-company"></p>
+          <h2 id="r-role"></h2>
+          <p class="report-meta" id="r-meta"></p>
+        </header>
+
+        <div class="fit">
+          <div class="fit-top">
+            <p class="fit-score"><strong id="r-score"></strong> fit</p>
+            <p class="fit-count" id="r-count"></p>
+          </div>
+          <div class="meter" id="r-meter" role="img"></div>
+          <div class="legend">
+            <span><i class="sw sw-have"></i>In your CV</span>
+            <span><i class="sw sw-gap"></i>Missing</span>
+            <span class="legend-note">Wider segments are required skills</span>
+          </div>
+          <p class="fit-summary" id="r-summary"></p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Report sections">
+          <button role="tab" class="tab" id="tab-fit" aria-selected="true" aria-controls="pane-fit">Skills</button>
+          <button role="tab" class="tab" id="tab-company" aria-selected="false" aria-controls="pane-company" tabindex="-1">Company</button>
+          <button role="tab" class="tab" id="tab-letter" aria-selected="false" aria-controls="pane-letter" tabindex="-1">Cover letter</button>
+        </div>
+
+        <div class="pane" id="pane-fit" role="tabpanel" aria-labelledby="tab-fit">
+          <h3>Gaps to close</h3>
+          <table class="table" id="r-gaps">
+            <thead><tr><th scope="col">Skill</th><th scope="col">Weight</th><th scope="col">Next step</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="none" id="r-gaps-none" hidden>No gaps found against this post.</p>
+
+          <h3>What already matches</h3>
+          <table class="table" id="r-matched">
+            <thead><tr><th scope="col">Skill</th><th scope="col">Weight</th><th scope="col">Evidence in your CV</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <h3>Bring these up in the interview</h3>
+          <ul class="points" id="r-points"></ul>
+        </div>
+
+        <div class="pane" id="pane-company" role="tabpanel" aria-labelledby="tab-company" hidden>
+          <p class="company-summary" id="r-csummary"></p>
+          <h3>Worth knowing</h3>
+          <ul class="points" id="r-facts"></ul>
+          <h3>Sources</h3>
+          <ul class="sources" id="r-sources"></ul>
+        </div>
+
+        <div class="pane pane-letter" id="pane-letter" role="tabpanel" aria-labelledby="tab-letter" hidden>
+          <div class="letter-tools">
+            <p>Click the letter to edit it.</p>
+            <div>
+              <button type="button" class="btn-quiet" id="copy-letter">Copy</button>
+              <button type="button" class="btn-quiet" id="download-letter">Download .txt</button>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="sheet" id="r-letter" contenteditable="true" spellcheck="true" aria-label="Cover letter, editable"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built by <a id="author" href="https://www.linkedin.com/in/gideon-zion-swer-89a84a292" target="_blank" rel="noopener">Gideon Zion Swer</a></p>
+    <p class="footer-stack">FastAPI, tool-calling LLM agent, live web research</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
