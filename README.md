@@ -4,7 +4,7 @@ Paste a job post. Dossier researches the company, checks the role against your C
 
 It is a single tool-calling agent: the model decides which tool to use next (web search, page reader, CV reader), reads the results, and repeats until it has enough to submit a structured report. Every step streams to the browser as it happens.
 
-**Live demo:** _add your Render URL here_
+**Live demo:** [dossier-pjbn.onrender.com](https://dossier-pjbn.onrender.com)
 
 ![Dossier report view](dossier/docs/screenshot-report.png)
 
