@@ -6,7 +6,7 @@ It is a single tool-calling agent: the model decides which tool to use next (web
 
 **Live demo:** _add your Render URL here_
 
-![Dossier report view](docs/screenshot-report.png)
+![Dossier report view](dossier/docs/screenshot-report.png)
 
 ## How it works
 
